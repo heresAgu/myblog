@@ -17,7 +17,7 @@ const allPostsByYear = groupCollectionsByYear(allPostsByDate)
 
 const meta = {
   description: '按年份整理所有博客文章。',
-  title: 'Archives'
+  title: '文章归档'
 }
 ---
 
@@ -26,7 +26,7 @@ const meta = {
 
   <main class='mt-6 lg:mt-10'>
     <div id='content-header' class='animate'>
-      <h1 class='mb-6 text-3xl font-medium'>Archives</h1>
+      <h1 class='mb-6 text-3xl font-medium'>文章归档</h1>
     </div>
 
     {allPosts.length === 0 && <p>还没有博客文章。</p>}
@@ -34,26 +34,29 @@ const meta = {
     <section id='content' class='animate' aria-label='博客文章列表'>
       {
         allPostsByYear.map(([year, posts]) => (
-          <div class='relative mt-20'>
-            <h2
-              class='absolute -start-6 -top-16 z-0 text-9xl font-bold text-transparent opacity-10'
-              style='-webkit-text-stroke-width:2px;-webkit-text-stroke-color:hsl(var(--foreground)/var(--un-text-opacity))'
-            >
+          <section class='archive-year'>
+            <h2 class='mb-3 text-xl font-medium'>
               <samp>{year}</samp>
             </h2>
 
-            <p class='px-5 text-muted-foreground'>
-              {posts.length} 篇文章
-            </p>
+            <p class='px-5 text-muted-foreground'>{posts.length} 篇文章</p>
 
             <ul class='flex flex-col text-start'>
               {posts.map((p) => (
                 <PostPreview post={p} class='border-0 bg-transparent py-2' />
               ))}
             </ul>
-          </div>
+          </section>
         ))
       }
     </section>
   </main>
 </PageLayout>
+
+<style>
+  .archive-year + .archive-year {
+    padding-top: 1.4rem;
+    margin-top: 1.4rem;
+    border-top: 1px solid hsl(var(--surface-border));
+  }
+</style>

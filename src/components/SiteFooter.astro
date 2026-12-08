@@ -4,7 +4,7 @@ import { getLangFromUrl, localizedPath } from '@/i18n/ui'
 const lang = getLangFromUrl(Astro.url)
 ---
 
-<footer class='site-footer'>
+<footer class='site-footer surface surface-side'>
   <div>
     <a href={localizedPath('/', lang)} class='site-footer__signature'>heresAgu</a>
     <span>© {new Date().getFullYear()} heresAgu</span>

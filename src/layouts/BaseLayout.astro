@@ -8,6 +8,7 @@ import AnalyticsEvents from '@/components/AnalyticsEvents.astro'
 import BaseHead from '@/components/BaseHead.astro'
 import ViewCounter from '@/components/comment/ViewCounter.astro'
 import Header from '@/components/Header.astro'
+import NotebookBackdrop from '@/components/NotebookBackdrop.astro'
 import Footer from '@/components/SiteFooter.astro'
 import ThemeProvider from '@/components/ThemeProvider.astro'
 import config from '@/site-config'
@@ -41,7 +42,11 @@ const htmlLang = lang === 'en' ? 'en' : config.locale.lang
     <ThemeProvider />
   </head>
 
-  <body class='flex justify-center bg-background text-foreground' {...props}>
+  <body
+    class:list={['flex justify-center bg-background text-foreground', chrome && 'paper-page']}
+    {...props}
+  >
+    {chrome && <NotebookBackdrop />}
     <div
       class:list={[
         'site-shell w-full',

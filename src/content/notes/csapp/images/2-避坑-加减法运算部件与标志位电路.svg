@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 390" role="img" aria-label="加减法共用一个加法器：Sub 选择 B 或按位取反的 B，同时充当进位输入">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#455a73"/></marker>
+    <style>text{font-family:Arial,'Microsoft YaHei',sans-serif;fill:#19324d;font-size:22px} .small{font-size:17px;fill:#41566c} .box{fill:#edf5ff;stroke:#5387bb;stroke-width:2.5;rx:14} .line{stroke:#455a73;stroke-width:3;fill:none;marker-end:url(#arrow)} .ctrl{stroke:#c16b26;stroke-width:3;fill:none;marker-end:url(#arrow)}</style>
+  </defs>
+  <rect width="960" height="390" fill="#ffffff"/>
+  <text x="26" y="42" font-weight="bold">同一个加法器完成加法和减法</text>
+  <rect class="box" x="50" y="100" width="100" height="60"/><text x="95" y="139" text-anchor="middle">A</text>
+  <rect class="box" x="50" y="210" width="100" height="60"/><text x="95" y="249" text-anchor="middle">B</text>
+  <rect class="box" x="245" y="275" width="105" height="60"/><text x="297" y="315" text-anchor="middle">~B</text>
+  <rect class="box" x="420" y="205" width="150" height="95"/><text x="495" y="247" text-anchor="middle">选择器</text><text class="small" x="495" y="275" text-anchor="middle">Sub=0 选 B</text>
+  <rect class="box" x="670" y="120" width="145" height="155"/><text x="742" y="185" text-anchor="middle">加法器</text><text class="small" x="742" y="218" text-anchor="middle">A + 输入 + Cin</text>
+  <path class="line" d="M150 130 H670"/><path class="line" d="M150 240 H420"/><path class="line" d="M150 245 H205 V305 H245"/><path class="line" d="M350 305 H385 V270 H420"/><path class="line" d="M570 250 H625 V235 H670"/>
+  <path class="ctrl" d="M495 365 V300"/><text class="small" x="365" y="367">Sub：0 加，1 减</text>
+  <path class="ctrl" d="M615 365 V273 H670"/><text class="small" x="575" y="349">Cin=Sub</text>
+  <path class="line" d="M815 166 H905"/><text class="small" x="845" y="144">结果</text>
+  <path class="line" d="M815 230 H905"/><text class="small" x="828" y="262">标志位 CF/ZF/SF/OF</text>
+  <text class="small" x="38" y="377">Sub=0：A+B；Sub=1：A+(~B)+1，即 A-B</text>
+</svg>

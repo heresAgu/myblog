@@ -1,0 +1,93 @@
+/* Shared page surfaces. Section-based pages opt in with data-sections;
+   simpler pages receive one readable paper surface by default. */
+.surface,
+.surface-heading,
+.surface-list,
+.paper-page .site-shell > main:not([data-sections]) {
+  min-width: 0;
+  border: 1px solid hsl(var(--surface-border));
+  border-radius: var(--surface-radius);
+  background: hsl(var(--surface));
+  box-shadow: var(--surface-shadow);
+}
+.surface-side {
+  border-radius: var(--surface-radius-small);
+  background: hsl(var(--surface-side));
+  box-shadow: none;
+}
+.surface-heading {
+  padding: var(--surface-padding);
+  margin-bottom: 1.4rem;
+}
+.surface-heading h1 {
+  font-size: clamp(1.8rem, 3.5vw, 2.4rem);
+}
+.page-masthead.surface-heading h1 {
+  margin: 0.55rem 0 0.7rem;
+}
+.page-masthead.surface-heading > p:not(.eyebrow) {
+  font-size: 0.88rem;
+}
+.surface-list {
+  overflow: hidden;
+}
+.surface-list > .catalog-label {
+  padding: 1rem 1.4rem;
+  background: hsl(var(--surface-muted));
+  border-bottom: 1px solid hsl(var(--surface-border));
+}
+.surface-list .entry-row > a {
+  padding: 1.2rem 1.4rem;
+}
+.surface-list .entry-row:last-child {
+  border-bottom: 0;
+}
+.surface-list .entry-row > a:hover {
+  background: hsl(var(--primary) / 0.035);
+}
+.surface-list > .list-pagination {
+  padding: 1rem 1.4rem;
+  border-top: 1px solid hsl(var(--surface-border));
+}
+.paper-page .site-shell > main:not([data-sections]) {
+  padding: var(--surface-padding);
+  margin-top: 1.4rem;
+}
+.paper-page .site-shell > main:not([data-sections]) > #content-header {
+  padding-bottom: 1.2rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid hsl(var(--surface-border));
+}
+.paper-page .site-shell > main:not([data-sections]) > #content-header h1 {
+  font-size: clamp(1.8rem, 3.5vw, 2.4rem);
+}
+.paper-page .site-shell > main:not([data-sections]) > .entry-list .entry-row:last-child {
+  border-bottom: 0;
+}
+@media (max-width: 640px) {
+  .surface-list > .catalog-label {
+    padding-inline: 1rem;
+  }
+  .surface-list .entry-row > a {
+    padding: 1rem;
+  }
+  .surface-list .entry-row:not(.entry-row--compact) > a {
+    grid-template-columns: minmax(0, 1fr) 0.9rem;
+    gap: 0.3rem 0.7rem;
+  }
+  .surface-list .entry-row:not(.entry-row--compact) .entry-row__index {
+    grid-column: 1 / -1;
+  }
+  .surface-list .entry-row h3 {
+    font-size: 1rem;
+  }
+}
+@media print {
+  .surface,
+  .surface-heading,
+  .surface-list,
+  .paper-page .site-shell > main:not([data-sections]) {
+    border-color: transparent;
+    box-shadow: none;
+  }
+}

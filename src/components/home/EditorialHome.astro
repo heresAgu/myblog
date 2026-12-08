@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets'
 import { getCollection } from 'astro:content'
-import { getNoteTopics } from '@/data/note-topics'
+import { getNoteTopic, getNoteTopics } from '@/data/note-topics'
 
 import PageLayout from '@/layouts/BaseLayout.astro'
 import DailyPreview from '@/components/curated/DailyPreview.astro'
@@ -31,7 +31,6 @@ const copy =
         allNotes: 'All notes',
         latest: 'Recently added',
 
-        csappKind: 'CSAPP · Notes',
         noteKind: 'Notes',
         postKind: 'Writing'
       }
@@ -48,7 +47,6 @@ const copy =
         allNotes: '全部笔记',
         latest: '最近更新',
 
-        csappKind: 'CSAPP · 学习笔记',
         noteKind: '学习笔记',
         postKind: '文章'
       }
@@ -63,7 +61,7 @@ const latest = [
     description: entry.data.description,
     href: `/notes/${entry.id}`,
     date: entry.data.updatedDate ?? entry.data.date,
-    category: entry.data.tags.includes('csapp') ? copy.csappKind : copy.noteKind,
+    category: `${getNoteTopic(entry.id.split('/')[0])?.title ?? ''} · ${copy.noteKind}`,
     order: entry.data.order ?? 0
   })),
   ...posts.map((entry) => ({
@@ -81,8 +79,8 @@ const latest = [
 
 <PageLayout meta={{ title: copy.pageTitle }}>
   <HomeEntrance {lang} />
-  <main class='editorial-home'>
-    <section class='home-hero' aria-labelledby='home-title'>
+  <main class='editorial-home' data-sections>
+    <section class='home-hero surface' aria-labelledby='home-title'>
       <div class='home-hero__copy'>
         <p class='eyebrow'>{copy.role}</p>
         <h1 id='home-title'><span data-home-entrance-title>{config.author}</span></h1>
@@ -96,22 +94,28 @@ const latest = [
           </a>
         </div>
       </div>
-      <Image
-        src={avatar}
-        alt={lang === 'en' ? 'heresAgu’s avatar' : 'heresAgu 的头像'}
-        class='home-hero__avatar'
-        width={256}
-        height={256}
-        loading='eager'
-        fetchpriority='high'
-      />
+      <div class='home-hero__portrait'>
+        <Image
+          src={avatar}
+          alt={lang === 'en' ? 'heresAgu’s avatar' : 'heresAgu 的头像'}
+          class='home-hero__avatar'
+          width={256}
+          height={256}
+          loading='eager'
+          fetchpriority='high'
+        />
+        <svg class='home-hero__sketch' viewBox='0 0 320 320' fill='none' aria-hidden='true'>
+          <path d='M60 91C90 43 151 27 201 46M119 274c57 17 115-13 143-56'></path>
+          <path d='m248 66 9-12m2 21 11-8M48 231l-12 5m17 5-8 8'></path>
+        </svg>
+      </div>
     </section>
 
     <DailyPreview entries={daily} {lang} />
 
     {
       topics.length > 0 && (
-        <section class='home-notebook' aria-labelledby='notebook-title'>
+        <section class='home-notebook surface' aria-labelledby='notebook-title'>
           <div class='section-heading'>
             <h2 id='notebook-title'>
               <span>01</span> {copy.notebooks}
@@ -123,7 +127,7 @@ const latest = [
       )
     }
 
-    <section class='home-latest' aria-labelledby='latest-title'>
+    <section class='home-latest surface-list' aria-labelledby='latest-title'>
       <div class='section-heading'>
         <h2 id='latest-title'><span>02</span> {copy.latest}</h2>
         <span class='section-heading__aside'>NOTES & WRITING</span>

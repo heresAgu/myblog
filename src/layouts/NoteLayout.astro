@@ -1,6 +1,8 @@
 ---
 import 'katex/dist/katex.min.css'
 
+import { getLangFromUrl } from '@/i18n/ui'
+
 import type { SiteMeta } from 'astro-pure/types'
 import { Button } from 'astro-pure/user'
 import { cn } from 'astro-pure/utils'
@@ -12,14 +14,50 @@ interface Props {
   meta: SiteMeta
   back?: string
   hasSeries?: boolean
+  highlightColor?: string
 }
 
-const { meta, back = '/notes', hasSeries = false } = Astro.props
+const { meta, back = '/notes', hasSeries = false, highlightColor } = Astro.props
 const hasOutline = Astro.slots.has('outline')
+const en = getLangFromUrl(Astro.url) === 'en'
+const backPath = back.replace(/^\/en(?=\/|$)/, '')
+const backLabel = backPath.startsWith('/notes')
+  ? en
+    ? 'Back to notes'
+    : '返回笔记'
+  : backPath.startsWith('/blog')
+    ? en
+      ? 'Back to articles'
+      : '返回文章'
+    : backPath.startsWith('/curated')
+      ? en
+        ? 'Back to daily finds'
+        : '返回精选'
+      : en
+        ? 'Back to home'
+        : '返回主页'
+const labels = en
+  ? {
+      series: 'Series',
+      outline: 'On this page',
+      navigation: 'Reading navigation',
+      closeSeries: 'Close series',
+      closeOutline: 'Close outline',
+      close: 'Close navigation'
+    }
+  : {
+      series: '系列目录',
+      outline: '本文目录',
+      navigation: '阅读目录',
+      closeSeries: '关闭系列目录',
+      closeOutline: '关闭本文目录',
+      close: '关闭目录'
+    }
 ---
 
-<PageLayout {meta} wide>
+<PageLayout {meta} {highlightColor} wide>
   <main
+    data-sections
     class:list={[
       'note-grid mt-6 lg:mt-10',
       !hasSeries && 'note-grid-no-series',
@@ -28,8 +66,12 @@ const hasOutline = Astro.slots.has('outline')
   >
     {
       hasSeries && (
-        <aside id='series-sidebar' class='note-sidebar note-series' aria-label='系列目录'>
-          <button class='note-close' type='button' data-note-close aria-label='关闭系列目录'>
+        <aside
+          id='series-sidebar'
+          class='note-sidebar note-series surface surface-side'
+          aria-label={labels.series}
+        >
+          <button class='note-close' type='button' data-note-close aria-label={labels.closeSeries}>
             ×
           </button>
           <slot name='series' />
@@ -37,10 +79,10 @@ const hasOutline = Astro.slots.has('outline')
       )
     }
 
-    <article class='note-main min-w-0'>
-      <div class='mb-7 flex flex-wrap items-center gap-3'>
-        <Button title='返回笔记' href={back} style='back' />
-        <nav class='note-nav-controls' aria-label='笔记目录'>
+    <article class='note-main surface min-w-0'>
+      <div class='note-toolbar flex flex-wrap items-center gap-3'>
+        <Button title={backLabel} href={back} style='back' />
+        <nav class='note-nav-controls' aria-label={labels.navigation}>
           {
             hasSeries && (
               <button
@@ -49,7 +91,7 @@ const hasOutline = Astro.slots.has('outline')
                 aria-controls='series-sidebar'
                 aria-expanded='false'
               >
-                系列目录
+                {labels.series}
               </button>
             )
           }
@@ -61,7 +103,7 @@ const hasOutline = Astro.slots.has('outline')
                 aria-controls='sidebar'
                 aria-expanded='false'
               >
-                本文目录
+                {labels.outline}
               </button>
             )
           }
@@ -83,8 +125,12 @@ const hasOutline = Astro.slots.has('outline')
 
     {
       hasOutline && (
-        <aside id='sidebar' class='note-sidebar note-outline' aria-label='本文目录'>
-          <button class='note-close' type='button' data-note-close aria-label='关闭本文目录'>
+        <aside
+          id='sidebar'
+          class='note-sidebar note-outline surface surface-side'
+          aria-label={labels.outline}
+        >
+          <button class='note-close' type='button' data-note-close aria-label={labels.closeOutline}>
             ×
           </button>
           <slot name='outline' />
@@ -97,7 +143,7 @@ const hasOutline = Astro.slots.has('outline')
     id='note-nav-backdrop'
     class='note-nav-backdrop'
     type='button'
-    aria-label='关闭目录'
+    aria-label={labels.close}
     hidden></button>
 
   <BackToTop header='content-header' content='content' />
@@ -168,32 +214,88 @@ const hasOutline = Astro.slots.has('outline')
 <style>
   .note-grid {
     display: grid;
-    grid-template-columns: 14rem minmax(0, 52rem) 14rem;
+    grid-template-columns: 14rem minmax(0, 54rem) 14rem;
     align-items: start;
     justify-content: center;
-    gap: 2rem;
+    gap: 1.25rem;
   }
 
   .note-grid-no-series {
-    grid-template-columns: minmax(0, 52rem) 14rem;
+    grid-template-columns: minmax(0, 54rem) 14rem;
   }
 
   .note-grid-no-outline {
-    grid-template-columns: 14rem minmax(0, 52rem);
+    grid-template-columns: 14rem minmax(0, 54rem);
   }
 
   .note-grid-no-series.note-grid-no-outline {
-    grid-template-columns: minmax(0, 52rem);
+    grid-template-columns: minmax(0, 54rem);
+  }
+  .note-main {
+    --note-padding: clamp(1.25rem, 3vw, 2.5rem);
+    padding: var(--note-padding);
+  }
+  .note-toolbar {
+    margin: calc(0px - var(--note-padding)) calc(0px - var(--note-padding)) 1.7rem;
+    padding: 1rem var(--note-padding);
+    border-bottom: 1px solid hsl(var(--surface-border));
+    border-radius: calc(var(--surface-radius) - 1px) calc(var(--surface-radius) - 1px) 0 0;
+    background: hsl(var(--surface-muted));
+  }
+  #content-header {
+    padding-bottom: 1.6rem;
+    border-bottom: 1px solid hsl(var(--surface-border));
+  }
+  #content-header :global(hr) {
+    display: none;
+  }
+  #content-header :global(h1) {
+    font-size: clamp(1.65rem, 2.4vw, 2.2rem);
+    line-height: 1.6;
+  }
+  #content-header :global(.note-meta) {
+    margin-bottom: 1rem;
+  }
+  #content :global(h2) {
+    padding: 0.45rem 0.8rem;
+    border-left: 3px solid hsl(var(--primary) / 0.65);
+    border-radius: 0 6px 6px 0;
+    background: linear-gradient(90deg, hsl(var(--primary) / 0.07), transparent);
+    font-size: 1.4em;
+  }
+  #content :global(h3) {
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid hsl(var(--surface-border) / 0.7);
+    font-size: 1.15em;
+  }
+  #content :global(blockquote) {
+    padding: 0.3rem 1rem;
+    background: hsl(var(--surface-muted) / 0.6);
   }
 
   .note-sidebar {
     position: sticky;
-    top: 6rem;
-    max-height: calc(100vh - 7rem);
+    top: 7rem;
+    max-height: calc(100vh - 8rem);
     min-width: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
+    padding: 1.1rem 0.9rem;
+    border: 1px solid hsl(var(--surface-border));
+    border-radius: var(--surface-radius-small);
+    background: hsl(var(--surface-side));
+  }
+  .note-sidebar :global(h2) {
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid hsl(var(--surface-border));
+    font-size: 0.8rem;
+    letter-spacing: 0.025em;
+  }
+  .note-outline :global(a.toc-item) {
+    border-radius: 5px;
+    font-size: 0.82rem;
+    line-height: 1.7;
   }
 
   .note-close,
@@ -214,18 +316,18 @@ const hasOutline = Astro.slots.has('outline')
 
   #content :global(h2[id]),
   #content :global(h3[id]) {
-    scroll-margin-top: 5rem;
+    scroll-margin-top: 1rem;
   }
 
   @media (max-width: 1499px) {
     .note-grid,
     .note-grid-no-series {
-      grid-template-columns: minmax(0, 52rem) 14rem;
+      grid-template-columns: minmax(0, 54rem) 14rem;
     }
 
     .note-grid-no-outline,
     .note-grid-no-series.note-grid-no-outline {
-      grid-template-columns: minmax(0, 52rem);
+      grid-template-columns: minmax(0, 54rem);
     }
 
     .note-series {
@@ -240,7 +342,7 @@ const hasOutline = Astro.slots.has('outline')
     .note-nav-controls button {
       border: 1px solid hsl(var(--border));
       border-radius: 999px;
-      background: hsl(var(--background));
+      background: hsl(var(--surface));
       padding: 0.6rem 0.9rem;
       color: hsl(var(--foreground));
       font-size: 0.875rem;
@@ -259,7 +361,7 @@ const hasOutline = Astro.slots.has('outline')
       width: min(22rem, calc(100vw - 2.5rem));
       max-height: none;
       overflow-y: auto;
-      background: hsl(var(--background));
+      background: hsl(var(--surface));
       padding: 1.5rem;
       box-shadow: 0 12px 40px rgb(0 0 0 / 20%);
     }
@@ -285,7 +387,7 @@ const hasOutline = Astro.slots.has('outline')
     .note-grid-no-outline,
     .note-grid-no-series.note-grid-no-outline {
       display: block;
-      max-width: 52rem;
+      max-width: 54rem;
       margin-inline: auto;
     }
 
@@ -300,6 +402,45 @@ const hasOutline = Astro.slots.has('outline')
 
     .note-nav-controls [data-note-panel='outline'] {
       display: block;
+    }
+  }
+  @media (max-width: 640px) {
+    .note-main {
+      --note-padding: 1.05rem;
+      border-radius: var(--surface-radius-small);
+    }
+    .note-toolbar {
+      gap: 0.6rem;
+      padding-block: 0.8rem;
+      border-radius: 11px 11px 0 0;
+    }
+    .note-nav-controls button {
+      padding: 0.5rem 0.65rem;
+      font-size: 0.75rem;
+    }
+    #content-header :global(h1) {
+      font-size: 1.5rem;
+    }
+    #content-header :global(.text-lg) {
+      font-size: 0.9rem;
+    }
+    #content :global(h2) {
+      padding-inline: 0.6rem;
+      font-size: 1.25em;
+    }
+  }
+  @media print {
+    .note-grid {
+      display: block;
+    }
+    .note-sidebar,
+    .note-toolbar {
+      display: none;
+    }
+    .note-main {
+      padding: 0;
+      border: 0;
+      box-shadow: none;
     }
   }
 </style>

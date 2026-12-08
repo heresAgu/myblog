@@ -1,4 +1,6 @@
 @import './editorial.css';
+@import './notebooks.css';
+@import './surfaces.css';
 
 @font-face {
   font-family: 'Satoshi';
@@ -42,7 +44,7 @@
   --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
   --background: 220 23% 97.5%;
   --foreground: 210 16% 18%;
-  --card: 220 23% 99%;
+  --card: var(--surface);
   --card-foreground: 210 16% 18%;
   --popover: 220 23% 97.5%;
   --popover-foreground: 210 16% 18%;
@@ -58,7 +60,7 @@
   --accent-foreground: 210 16% 18%;
   --destructive: 0 62% 45%;
   --destructive-foreground: 0 0% 98%;
-  --border: 214 12% 83%;
+  --border: var(--surface-border);
   --input: 214 12% 83%;
   --ring: var(--primary);
   --radius: 0.25rem;
@@ -68,11 +70,20 @@
   --code-bg: 216 16% 93%;
   --code-fg: 210 16% 18%;
   --un-default-border-color: hsl(var(--border));
+  --canvas: 215 18% 93%;
+  --surface: 45 33% 99%;
+  --surface-muted: 215 22% 95%;
+  --surface-side: 218 22% 96.5%;
+  --surface-border: 214 15% 81%;
+  --surface-shadow: 0 8px 28px hsl(210 20% 25% / 0.045), 0 1px 2px hsl(210 20% 25% / 0.04);
+  --surface-radius: 16px;
+  --surface-radius-small: 12px;
+  --surface-padding: clamp(1.15rem, 3vw, 1.8rem);
 }
 :root.dark {
   --background: 214 14% 12%;
   --foreground: 210 15% 89%;
-  --card: 214 13% 14%;
+  --card: var(--surface);
   --card-foreground: 210 15% 89%;
   --popover: 214 13% 14%;
   --popover-foreground: 210 15% 89%;
@@ -88,7 +99,7 @@
   --accent-foreground: 210 15% 89%;
   --destructive: 0 52% 38%;
   --destructive-foreground: 0 0% 98%;
-  --border: 214 10% 28%;
+  --border: var(--surface-border);
   --input: 214 10% 28%;
   --term-surface: 90 4% 13%;
   --term-chrome: 90 4% 10%;
@@ -96,6 +107,12 @@
   --code-bg: 214 13% 15%;
   --code-fg: 210 15% 89%;
   color-scheme: dark;
+  --canvas: 216 17% 10%;
+  --surface: 215 13% 15%;
+  --surface-muted: 215 14% 18%;
+  --surface-side: 216 15% 13%;
+  --surface-border: 214 11% 28%;
+  --surface-shadow: 0 8px 28px hsl(220 25% 3% / 0.15), 0 1px 2px hsl(220 25% 3% / 0.14);
 }
 html {
   font-family: var(--font-sans);
@@ -105,6 +122,10 @@ html {
 }
 body {
   margin: 0;
+}
+.paper-page {
+  isolation: isolate;
+  background-color: hsl(var(--canvas));
 }
 ::selection {
   background: hsl(var(--primary) / 0.16);

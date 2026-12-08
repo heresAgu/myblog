@@ -1,0 +1,105 @@
+<div class='notebook-backdrop' aria-hidden='true'>
+  <div class='notebook-backdrop__grid'></div>
+  <div class='notebook-backdrop__dots'></div>
+  <div class='notebook-backdrop__grain'></div>
+</div>
+
+<style>
+  .notebook-backdrop {
+    --paper-wash: 37 33% 73%;
+    --paper-ink: 207 16% 44%;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        ellipse 38rem 25rem at calc(50% + 34rem) 28rem,
+        hsl(var(--paper-wash) / 0.3),
+        transparent 78%
+      ),
+      radial-gradient(
+        ellipse 35rem 28rem at calc(50% - 38rem) 55rem,
+        hsl(var(--paper-ink) / 0.14),
+        transparent 80%
+      );
+  }
+  .notebook-backdrop::before {
+    content: '';
+    position: absolute;
+    top: 9rem;
+    bottom: 7rem;
+    left: calc(50% - 38rem);
+    width: 1px;
+    background: linear-gradient(
+      transparent,
+      hsl(var(--paper-ink) / 0.17) 25%,
+      hsl(var(--paper-ink) / 0.17) 70%,
+      transparent
+    );
+  }
+  .notebook-backdrop__dots {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(hsl(var(--paper-ink) / 0.3) 0.75px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: linear-gradient(
+      to right,
+      black,
+      transparent calc(50% - 30rem),
+      transparent calc(50% + 30rem),
+      black
+    );
+  }
+  .notebook-backdrop__grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(hsl(var(--paper-ink) / 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--paper-ink) / 0.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: linear-gradient(to right, black, transparent 34%, transparent 66%, black);
+  }
+  .notebook-backdrop__grain {
+    position: absolute;
+    inset: 0;
+    background: url('/textures/paper-grain.svg') repeat;
+    opacity: 0.045;
+    mix-blend-mode: multiply;
+  }
+  :global(.dark) .notebook-backdrop {
+    --paper-wash: 39 20% 42%;
+    --paper-ink: 207 18% 61%;
+  }
+  :global(.dark) .notebook-backdrop__grain {
+    opacity: 0.025;
+    mix-blend-mode: soft-light;
+  }
+  @media (max-width: 1279px) {
+    .notebook-backdrop::before {
+      display: none;
+    }
+  }
+  @media (max-width: 1023px) {
+    .notebook-backdrop__grid {
+      opacity: 0.5;
+      mask-image: none;
+    }
+    .notebook-backdrop__dots {
+      display: none;
+    }
+    .notebook-backdrop {
+      background: radial-gradient(
+        ellipse 30rem 24rem at 100% 24rem,
+        hsl(var(--paper-wash) / 0.16),
+        transparent 78%
+      );
+    }
+  }
+  @media print {
+    .notebook-backdrop {
+      display: none;
+    }
+  }
+</style>

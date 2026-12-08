@@ -67,5 +67,19 @@ for (const entry of entries) {
     color: hsl(var(--primary));
     font-weight: 500;
     box-shadow: inset 2px 0 hsl(var(--primary));
+    border-radius: 5px;
+    background: hsl(var(--primary) / 0.09);
+  }
+  .series-link {
+    border-radius: 5px;
+    font-size: 0.82rem;
+  }
+  .series-link:hover {
+    background: hsl(var(--primary) / 0.05);
+  }
+  .series-link > span:first-child {
+    font: 0.62rem/1.75 var(--font-mono);
+    padding-top: 0.1rem;
+    color: hsl(var(--primary));
   }
 </style>

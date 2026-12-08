@@ -37,7 +37,7 @@ const statusLabels: Record<string, string> = {
 }
 const meta = {
   title: '学习笔记',
-  description: '计算机系统、算法与人工智能的学习笔记。沿着问题，慢慢深入。'
+  description: '按专题与章节整理的计算机系统、离散数学、深度学习与 NLP 学习笔记。'
 }
 const paginationProps = {
   ...(page.url.prev && { prevUrl: { text: '← 上一页', url: page.url.prev } }),
@@ -46,27 +46,41 @@ const paginationProps = {
 ---
 
 <PageLayout {meta}>
-  <main class='index-page'>
-    <header class='page-masthead' id='content-header'>
+  <main class='index-page notes-page' data-sections>
+    <header class='page-masthead surface-heading' id='content-header'>
       <p class='eyebrow'>THE NOTEBOOK / {String(allNotes.length).padStart(2, '0')} ENTRIES</p>
-      <h1>学习笔记<em>Notes.</em></h1>
-      <p>
-        把零散的知识连成线，把遇到的问题记下来。<br
-        />这里是我的学习现场，也是一份持续整理的个人知识索引。
-      </p>
+      <h1>学习笔记</h1>
+      <p>按专题和章节阅读，也可以从最近更新开始。</p>
+      <nav class='notes-section-nav' aria-label='笔记页面导航'>
+        {
+          topics.length > 0 && (
+            <a href={page.currentPage === 1 ? '#note-topics' : '/notes#note-topics'}>
+              专题书架 <span>{topics.length}</span>
+            </a>
+          )
+        }
+        <a href='#content'>最近更新 <span>{allNotes.length}</span></a>
+        <a href='#note-tags'>主题索引 ↗</a>
+      </nav>
     </header>
 
     {
       page.currentPage === 1 && topics.length > 0 && (
-        <section class='topic-overview' aria-label='按专题阅读'>
-          <p class='eyebrow'>按专题阅读</p>
+        <section
+          class='topic-overview surface surface-side'
+          id='note-topics'
+          aria-label='按专题阅读'
+        >
+          <p class='eyebrow'>
+            专题书架 <span>按章节循序阅读</span>
+          </p>
           <NoteTopicIndex {topics} />
         </section>
       )
     }
 
     <div class='catalog-layout'>
-      <section id='content' aria-label='笔记列表'>
+      <section id='content' class='surface-list' aria-label='笔记列表'>
         <div class='catalog-label'>
           <span>全部笔记 / 按更新排列</span>
           <span
@@ -94,8 +108,8 @@ const paginationProps = {
           )
         }
       </section>
-      <aside class='catalog-aside' aria-label='按主题寻找'>
-        <h2>沿着主题寻找</h2>
+      <aside class='catalog-aside surface surface-side' id='note-tags' aria-label='按主题寻找'>
+        <h2>主题索引</h2>
         <ul class='tag-index'>
           {
             tags.map((tag) => (
@@ -106,8 +120,6 @@ const paginationProps = {
           }
         </ul>
         <a href='/notes/tags'>全部标签 ↗</a>
-        <h2 class='mt-10'>关于这些笔记</h2>
-        <p>记录当前的理解，也为之后的修正留一点余地。</p>
       </aside>
     </div>
   </main>

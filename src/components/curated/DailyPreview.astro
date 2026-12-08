@@ -22,7 +22,7 @@ const labels = {
 
 {
   latest.length > 0 && (
-    <section class='daily-preview' aria-labelledby='daily-preview-title'>
+    <section class='daily-preview surface surface-side' aria-labelledby='daily-preview-title'>
       <div class='daily-preview__heading'>
         <h2 id='daily-preview-title'>{labels.title}</h2>
         <a href={lang === 'en' ? '/en/curated' : '/curated'}>{labels.all} ↗</a>
@@ -51,8 +51,7 @@ const labels = {
 <style>
   .daily-preview {
     margin-top: 1.4rem;
-    padding-bottom: 1.1rem;
-    border-bottom: 1px solid hsl(var(--border));
+    padding: 1rem 1.4rem;
   }
   .daily-preview__heading {
     display: flex;

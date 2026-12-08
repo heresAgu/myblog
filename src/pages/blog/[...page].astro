@@ -25,13 +25,13 @@ const paginationProps = {
 ---
 
 <PageLayout meta={{ title: '文章', description: '关于技术、学习与实践的长一点的思考。' }}>
-  <main class='index-page'>
-    <header class='page-masthead' id='content-header'>
+  <main class='index-page' data-sections>
+    <header class='page-masthead surface-heading' id='content-header'>
       <p class='eyebrow'>ESSAYS & REFLECTIONS</p>
       <h1>写下来<em>Writing.</em></h1>
       <p>一些值得展开的问题，一些想留下的思考。<br />关于技术、学习，也关于实践之后的新理解。</p>
     </header>
-    <section id='content' aria-label='文章列表'>
+    <section id='content' class='surface-list' aria-label='文章列表'>
       <div class='catalog-label'>
         <span>{page.total} 篇文章</span><a href='/archives'>按年份阅读 ↗</a>
       </div>
@@ -50,7 +50,7 @@ const paginationProps = {
       </ul>
       {
         page.lastPage > 1 && (
-          <div class='mt-8'>
+          <div class='list-pagination'>
             <Paginator {...paginationProps} />
           </div>
         )

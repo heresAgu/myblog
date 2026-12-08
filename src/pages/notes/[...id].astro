@@ -1,5 +1,6 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content'
+import { getNoteTopic } from '@/data/note-topics'
 
 import { Button, Icon } from 'astro-pure/user'
 import PageLayout from '@/layouts/NoteLayout.astro'
@@ -52,8 +53,9 @@ const seriesIndex = seriesEntries.findIndex((note) => note.id === entry.id)
 const hasSeries = seriesIndex >= 0 && seriesEntries.length > 1
 const previousNote = seriesEntries[seriesIndex - 1]
 const nextNote = seriesEntries[seriesIndex + 1]
-const seriesTitle = seriesSlug === 'csapp' ? 'CSAPP' : (seriesSlug?.toUpperCase() ?? '')
-const seriesOverviewHref = seriesSlug === 'csapp' ? '/notes/csapp' : undefined
+const topic = seriesSlug ? getNoteTopic(seriesSlug) : undefined
+const seriesTitle = topic?.title ?? seriesSlug?.toUpperCase() ?? ''
+const seriesOverviewHref = topic?.href
 
 let relatedBlogPosts: CollectionEntry<'blog'>[] = []
 if (relatedBlog && relatedBlog.length > 0) {
