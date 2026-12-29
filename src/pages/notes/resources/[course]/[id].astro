@@ -1,0 +1,90 @@
+---
+import { courses, pdfHref, readerHref, resources, type Resource } from '@/data/study-resources'
+
+import PageLayout from '@/layouts/BaseLayout.astro'
+import PdfReader from '@/components/notes/PdfReader.astro'
+
+export const prerender = true
+export function getStaticPaths() {
+  return resources.map((entry) => ({
+    params: { course: entry.course, id: entry.id },
+    props: { entry }
+  }))
+}
+
+interface Props {
+  entry: Resource
+}
+const { entry } = Astro.props
+const { title, course, pages, section } = entry
+const src = pdfHref(entry)
+const pair = resources.find((r) => r.course === course && r.id === entry.pair)
+const description = `${courses[course]} · ${section} · ${pages} 页`
+---
+
+<PageLayout meta={{ title, description }}>
+  <main class='index-page document-page' data-sections>
+    <header class='surface-heading' id='content-header'>
+      <nav class='eyebrow' aria-label='资料导航'>
+        <a href={`/notes#${course}`}>笔记</a> / <a href='/notes/resources'>试卷与教材</a> /
+        <a href={`/notes/resources/${course}#${entry.id}-${course}`}>{courses[course]}</a>
+      </nav>
+      <h1>{title}</h1>
+      <div class='file-actions'>
+        <span>{section} · PDF · {pages} 页</span>
+        {
+          pair && (
+            <a href={readerHref(pair)}>{entry.id.endsWith('-answers') ? '返回题面' : '查看答案'}</a>
+          )
+        }
+        <a href={src} target='_blank' rel='noopener' data-astro-prefetch='false'>打开原件 ↗</a>
+        <a href={src} download={`${courses[course]}-${title}.pdf`} data-astro-prefetch='false'
+          >下载 ↓</a
+        >
+      </div>
+    </header>
+    <PdfReader {src} {title} {pages} />
+  </main>
+</PageLayout>
+
+<style>
+  .document-page {
+    padding-top: 1rem;
+  }
+  #content-header {
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+  nav {
+    letter-spacing: 0.04em;
+    font-size: 0.78rem;
+    flex-wrap: wrap;
+  }
+  #content-header h1 {
+    font-size: clamp(1.24rem, 3vw, 1.65rem);
+    margin: 0.5rem 0;
+  }
+  .file-actions {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem 1.2rem;
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+    color: hsl(var(--primary));
+  }
+  .file-actions span {
+    margin-right: auto;
+    color: hsl(var(--muted-foreground));
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  @media (max-width: 640px) {
+    #content-header {
+      padding: 1rem;
+    }
+    .file-actions span {
+      flex-basis: 100%;
+    }
+  }
+</style>

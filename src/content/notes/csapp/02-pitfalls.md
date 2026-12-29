@@ -8,7 +8,7 @@ tags:
   - 信息的表示
 type: note
 status: ready
-order: 6
+order: 7
 ---
 
 > **学习定位**：专为 CS:APP 第 2 章期中/期末复习、上机实验及避坑自查打造。

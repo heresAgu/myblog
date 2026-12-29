@@ -7,7 +7,7 @@ tags:
   - 复习补充
 type: note
 status: ready
-order: 19
+order: 27
 ---
 
 范围为《深入理解计算机系统》原书第三版第 1～3 章。这份笔记补充课件里的例题和规则。每节末尾标了课件页码，页码按 PowerPoint 中文件内的顺序。

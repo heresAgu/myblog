@@ -1,0 +1,169 @@
+---
+import { getNoteTopic } from '@/data/note-topics'
+import { courses, readerHref, resources, type Course } from '@/data/study-resources'
+
+import PageLayout from '@/layouts/BaseLayout.astro'
+
+export const prerender = true
+export function getStaticPaths() {
+  return [undefined, ...Object.keys(courses)].map((course) => ({ params: { course } }))
+}
+
+const current = Astro.params.course as Course | undefined
+const ids = Object.keys(courses) as Course[]
+const sections = ids
+  .filter((id) => !current || id === current)
+  .map((id) => {
+    const entries = resources.filter((entry) => entry.course === id)
+    const headings = [...new Set(entries.map((entry) => entry.section))]
+    return { id, entries, headings, topic: getNoteTopic(id) }
+  })
+const title = current ? courses[current] + ' · 试卷与教材' : '试卷与教材'
+---
+
+<PageLayout meta={{ title, description: '按课程查找期中、期末试卷、模拟题与复习资料。' }}>
+  <main class='index-page notes-page' data-sections>
+    <header class='page-masthead surface-heading' id='content-header'>
+      <p class='eyebrow'>
+        <a href={current ? `/notes#${current}` : '/notes'}>笔记</a> / STUDY MATERIALS
+      </p>
+      <h1>试卷与教材</h1>
+      <nav class='notes-section-nav' aria-label='按课程筛选'>
+        <a href='/notes/resources' aria-current={!current ? 'page' : undefined}
+          >全部 <span>{resources.length}</span></a
+        >
+        {
+          ids.map((id) => (
+            <a href={`/notes/resources/${id}`} aria-current={id === current ? 'page' : undefined}>
+              {courses[id]} <span>{resources.filter((r) => r.course === id).length}</span>
+            </a>
+          ))
+        }
+      </nav>
+    </header>
+    {
+      sections.map(({ id, entries, headings, topic }) => (
+        <section class='course surface' aria-labelledby={id}>
+          <header class='section-heading'>
+            <h2 id={id}>
+              {courses[id]} <span>{entries.length} 份 PDF</span>
+            </h2>
+            {topic && <a href={topic.href}>章节笔记 ↗</a>}
+          </header>
+          {headings.map((heading) => (
+            <section class='collection'>
+              <h3>{heading}</h3>
+              <ul>
+                {id === 'csapp' && heading.startsWith('期中') && (
+                  <li>
+                    <a href='/notes/csapp/midterm-2026'>
+                      2026–2027 期中卷 · 逐题解析 <small>笔记 ↗</small>
+                    </a>
+                  </li>
+                )}
+                {entries
+                  .filter((entry) => entry.section === heading)
+                  .map((entry) => (
+                    <li>
+                      <a href={readerHref(entry)} id={entry.id + '-' + id}>
+                        {entry.title}
+                        <small>
+                          {entry.pages} 页 <span aria-hidden='true'>↗</span>
+                        </small>
+                      </a>
+                    </li>
+                  ))}
+              </ul>
+            </section>
+          ))}
+        </section>
+      ))
+    }
+  </main>
+</PageLayout>
+
+<style>
+  .notes-section-nav a[aria-current] {
+    color: hsl(var(--primary));
+    box-shadow: inset 0 -2px;
+    font-weight: 600;
+  }
+  .course {
+    padding: var(--surface-padding);
+    margin-bottom: 1.4rem;
+  }
+  .section-heading {
+    padding-bottom: 1rem;
+  }
+  .section-heading h2 {
+    gap: 0.8rem;
+  }
+  .collection {
+    display: grid;
+    grid-template-columns: minmax(9rem, 23%) minmax(0, 1fr);
+    padding-top: 0.65rem;
+    gap: 0.6rem 1.3rem;
+  }
+  .collection + .collection {
+    border-top: 1px solid hsl(var(--surface-border));
+    margin-top: 0.65rem;
+  }
+  h3 {
+    color: hsl(var(--primary));
+    font: 500 0.82rem/1.65 var(--font-sans);
+    padding-top: 0.8rem;
+  }
+  li + li {
+    border-top: 1px solid hsl(var(--surface-border) / 0.6);
+  }
+  li a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.94rem;
+    line-height: 1.65;
+    padding-block: 0.75rem;
+  }
+  li a:hover,
+  a:hover small {
+    color: hsl(var(--primary));
+  }
+  small {
+    flex-shrink: 0;
+    color: hsl(var(--muted-foreground));
+    font: 0.73rem var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  small span {
+    margin-left: 0.55rem;
+  }
+  @media (max-width: 700px) {
+    .notes-section-nav {
+      justify-content: space-between;
+      gap: 0.3rem;
+    }
+    .notes-section-nav a {
+      gap: 0.3rem;
+    }
+    .notes-section-nav a span {
+      display: none;
+    }
+    .collection {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    h3 {
+      padding-top: 0.45rem;
+    }
+    li a {
+      font-size: 0.87rem;
+    }
+    .section-heading h2 {
+      font-size: 1.1rem;
+    }
+    small span {
+      margin-left: 0.2rem;
+    }
+  }
+</style>

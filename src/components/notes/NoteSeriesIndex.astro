@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content'
-import { getNoteTopic } from '@/data/note-topics'
+import { getNoteChapters, getNoteTopic } from '@/data/note-topics'
+import { resources } from '@/data/study-resources'
 
 import PageLayout from '@/layouts/BaseLayout.astro'
 import EntryRow from '@/components/EntryRow.astro'
@@ -10,15 +11,9 @@ interface Props {
 }
 const topic = getNoteTopic(Astro.props.topicId)
 if (!topic) throw new Error(`Unknown note topic: ${Astro.props.topicId}`)
-const notes = (await getCollection('notes'))
-  .filter((entry) => !entry.data.draft && entry.id.startsWith(`${topic.id}/`))
-  .sort((a, b) => (a.data.order ?? Infinity) - (b.data.order ?? Infinity))
-const chapters = topic.chapters
-  .map((chapter) => ({
-    ...chapter,
-    entries: notes.filter((entry) => entry.data.tags.includes(chapter.tag))
-  }))
-  .filter((chapter) => chapter.entries.length > 0)
+const pdfCount = resources.filter((r) => r.course === topic.id).length
+const chapters = getNoteChapters(topic, await getCollection('notes', ({ data }) => !data.draft))
+const noteCount = chapters.reduce((count, chapter) => count + chapter.entries.length, 0)
 const meta = {
   title: topic.pageTitle,
   description: `${topic.description}，按章节与阅读顺序整理。`
@@ -28,9 +23,18 @@ const meta = {
 <PageLayout {meta}>
   <main class='index-page series-index' data-sections>
     <header class='series-header surface-heading' id='content-header'>
-      <p class='eyebrow'><a href='/notes'>笔记</a> / {topic.title}</p>
-      <h1>{topic.pageTitle}<span>{notes.length} 篇</span></h1>
-      <p>{topic.description} · 按章节阅读</p>
+      <p class='eyebrow'><a href={`/notes#${topic.id}`}>笔记</a> / {topic.title}</p>
+      <h1>{topic.pageTitle}<span>{noteCount} 篇</span></h1>
+      <p>
+        {topic.description} · 按章节阅读
+        {
+          pdfCount > 0 && (
+            <a class='materials' href={`/notes/resources/${topic.id}`}>
+              {topic.id === 'discrete' ? '教材与试卷' : '配套试卷'} · {pdfCount} PDF ↗
+            </a>
+          )
+        }
+      </p>
     </header>
 
     <note-chapter-index class='series-layout'>
@@ -219,6 +223,19 @@ const meta = {
     font-size: 0.82rem;
     line-height: 1.8;
   }
+  .materials {
+    display: inline-block;
+    margin-inline-start: 1rem;
+    color: hsl(var(--primary));
+    border-bottom: 1px solid currentColor;
+  }
+  @media (max-width: 640px) {
+    .materials {
+      display: block;
+      width: fit-content;
+      margin: 0.55rem 0 0;
+    }
+  }
   .series-layout {
     display: grid;
     grid-template-columns: 11.5rem minmax(0, 1fr);
@@ -228,6 +245,8 @@ const meta = {
   .series-sidebar {
     position: sticky;
     top: 7.5rem;
+    max-height: calc(100dvh - 9rem);
+    overflow-y: auto;
     padding: 1.1rem 0.8rem;
     border: 1px solid hsl(var(--surface-border));
     border-radius: var(--surface-radius-small);

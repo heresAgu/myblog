@@ -1,0 +1,469 @@
+---
+import { getCollection, render } from 'astro:content'
+import { getNoteChapters, getNoteTopic, getNoteTopics } from '@/data/note-topics'
+import { courses, readerHref, resources } from '@/data/study-resources'
+
+import PageLayout from '@/layouts/BaseLayout.astro'
+import SubjectIcon from '@/components/notes/SubjectIcon.astro'
+
+export const prerender = true
+
+const notes = await getCollection('notes', ({ data }) => !data.draft)
+const topics = getNoteTopics(notes)
+const titles = new Map(topics.map(({ id, title }) => [id, title]))
+for (const [id, title] of Object.entries(courses)) titles.set(id, title)
+
+const subjects = await Promise.all(
+  Array.from(titles, async ([id, title]) => {
+    const topic = getNoteTopic(id)
+    const chapters = topic ? getNoteChapters(topic, notes) : []
+    const entries = chapters.flatMap((chapter) => chapter.entries)
+    const files = resources.filter((item) => item.course === id)
+    const sections = [...new Set(files.map((file) => file.section))].map((section) => ({
+      title: section,
+      files: files.filter((file) => file.section === section)
+    }))
+    // A one-volume course can link straight to its individual lessons.
+    const lessons =
+      entries.length === 1
+        ? (await render(entries[0])).headings.filter((heading) => heading.depth === 2)
+        : []
+    return { id, title, topic, chapters, entries, files, sections, lessons }
+  })
+)
+const meta = {
+  title: '学习笔记',
+  description: '按科目和章节阅读笔记，查找配套试卷与教材。'
+}
+---
+
+<PageLayout {meta}>
+  <main class='index-page directory' data-sections>
+    <header id='content-header'>
+      <h1>学习笔记</h1>
+      <nav aria-label='其他索引'>
+        <a href='/notes/tags'>主题索引</a>
+        <a href='/notes/resources'>全部试卷与教材 <span aria-hidden='true'>↗</span></a>
+      </nav>
+    </header>
+
+    <div class='directory-layout' id='note-topics'>
+      <nav class='subjects surface' aria-label='按科目浏览'>
+        <p>科目 <span>{String(subjects.length).padStart(2, '0')}</span></p>
+        {
+          subjects.map(({ id, title, entries, files }) => (
+            <a href={`#${id}`} aria-controls={id}>
+              <SubjectIcon {id} />
+              <span>
+                {id === 'deep-learning' ? (
+                  <>
+                    深度学习<span class='extra'>与 NLP</span>
+                  </>
+                ) : (
+                  title
+                )}
+                <small>
+                  {entries.length > 0 && `${entries.length} 篇笔记`}
+                  {entries.length > 0 && files.length > 0 && ' · '}
+                  {files.length > 0 && `${files.length} 份 PDF`}
+                </small>
+              </span>
+            </a>
+          ))
+        }
+      </nav>
+
+      <div id='content'>
+        {
+          subjects.map(({ id, title, topic, chapters, entries, files, sections, lessons }) => (
+            <section class='subject surface' id={id} aria-labelledby={`${id}-title`}>
+              <header class='subject-heading'>
+                <h2 id={`${id}-title`}>{title}</h2>
+                <p>
+                  {topic?.description ??
+                    sections.map((section) => section.title.split(' · ')[0]).join(' · ')}
+                </p>
+              </header>
+              {entries.length > 0 && topic && (
+                <section class='subject-group'>
+                  <header>
+                    <h3>{lessons.length ? '合辑目录' : '章节笔记'}</h3>
+                    <a href={lessons.length ? `/notes/${entries[0].id}` : topic.href}>
+                      {lessons.length ? '阅读整篇' : '完整目录'} <span aria-hidden='true'>↗</span>
+                    </a>
+                  </header>
+                  {lessons.length > 0 ? (
+                    <ol class='lessons'>
+                      {lessons.map(({ slug, text }, index) => (
+                        <li>
+                          <a href={`/notes/${entries[0].id}#${slug}`}>
+                            <span class='number'>{String(index + 1).padStart(2, '0')}</span>
+                            {text.replace(/^\d+\.\s*/, '')}
+                            <span aria-hidden='true'>↗</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    chapters.map((chapter, index) => (
+                      <details open={index === 0}>
+                        <summary>
+                          <span class='number'>{chapter.number}</span>
+                          {chapter.title}
+                          <small>{chapter.entries.length} 篇</small>
+                        </summary>
+                        <ol>
+                          {chapter.entries.map((entry) => (
+                            <li>
+                              <a href={`/notes/${entry.id}`}>
+                                {entry.data.title}
+                                <span aria-hidden='true'>↗</span>
+                              </a>
+                            </li>
+                          ))}
+                        </ol>
+                      </details>
+                    ))
+                  )}
+                </section>
+              )}
+              {files.length > 0 && (
+                <section class='subject-group'>
+                  <header>
+                    <h3>试卷与教材</h3>
+                    <a href={`/notes/resources/${id}`}>
+                      全部 {files.length} 份 <span aria-hidden='true'>↗</span>
+                    </a>
+                  </header>
+                  {sections.map((section, index) => (
+                    <details open={!entries.length && index === 0}>
+                      <summary>
+                        <span class='number'>PDF</span>
+                        {section.title}
+                        <small>{section.files.length} 份</small>
+                      </summary>
+                      <ul>
+                        {section.files.map((file) => (
+                          <li>
+                            <a href={readerHref(file)}>
+                              {file.title}
+                              <small>{file.pages} 页</small>
+                              <span aria-hidden='true'>↗</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  ))}
+                </section>
+              )}
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </main>
+</PageLayout>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('.subjects')!
+  const links = Array.from(nav.querySelectorAll('a'))
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('.subject'))
+
+  function selectSubject() {
+    const active = links.find((link) => link.hash === location.hash) ?? links[0]
+    for (const link of links) {
+      if (link === active) link.setAttribute('aria-current', 'location')
+      else link.removeAttribute('aria-current')
+    }
+    for (const panel of panels) panel.hidden = panel.id !== active.hash.slice(1)
+  }
+
+  selectSubject()
+  window.addEventListener('hashchange', () => {
+    selectSubject()
+    if (links.some((link) => link.hash === location.hash)) window.scrollTo(0, 0)
+  })
+</script>
+
+<style>
+  .directory {
+    padding-top: 0.8rem;
+  }
+  #content-header,
+  #content-header nav,
+  .subjects p,
+  .subject-group header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #content-header {
+    margin: 0 0 1.2rem 0.2rem;
+  }
+  #content-header h1 {
+    font-size: 1.9rem;
+  }
+  #content-header nav {
+    color: hsl(var(--muted-foreground));
+    font-size: 0.84rem;
+  }
+  #content-header nav a + a {
+    border-left: 1px solid hsl(var(--surface-border));
+    padding-left: 1.1rem;
+    margin-left: 1.1rem;
+  }
+  .directory-layout {
+    display: grid;
+    grid-template-columns: 14.5rem minmax(0, 1fr);
+    gap: 1.35rem;
+    align-items: start;
+  }
+  .subjects {
+    position: sticky;
+    top: 6.25rem;
+    padding: 0.75rem;
+    max-height: calc(100dvh - 7.5rem);
+    overflow-y: auto;
+  }
+  .subjects p {
+    padding: 0.5rem 0.8rem 0.9rem;
+    color: hsl(var(--muted-foreground));
+    font-size: 0.8rem;
+    border-bottom: 1px solid hsl(var(--surface-border));
+    margin-bottom: 0.6rem;
+  }
+  .subjects p span {
+    font: 0.72rem var(--font-mono);
+  }
+  .subjects a {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.9rem 0.8rem;
+    border-radius: 9px;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+  .subjects a + a {
+    margin-top: 0.2rem;
+  }
+  .subjects a :global(svg) {
+    flex-shrink: 0;
+    color: hsl(var(--primary));
+  }
+  .subjects small {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.73rem;
+    color: hsl(var(--muted-foreground));
+    font-weight: 400;
+  }
+  .subjects a:hover {
+    background: hsl(var(--surface-muted));
+  }
+  .subjects a[aria-current] {
+    color: hsl(var(--primary));
+    background: hsl(var(--primary) / 0.12);
+    font-weight: 600;
+  }
+  .subject {
+    --gutter: clamp(1rem, 3vw, 1.8rem);
+    overflow: clip;
+    scroll-margin-top: 6.5rem;
+  }
+  .subject + .subject {
+    margin-top: 1.3rem;
+  }
+  .subject[hidden] + .subject {
+    margin-top: 0;
+  }
+  .subject-heading {
+    padding: 1.4rem var(--gutter) 1.15rem;
+    background: linear-gradient(110deg, hsl(var(--primary) / 0.09), transparent);
+    border-bottom: 1px solid hsl(var(--surface-border));
+  }
+  .subject-heading h2 {
+    font: 500 1.65rem/1.4 var(--font-literary);
+    letter-spacing: -0.025em;
+  }
+  .subject-heading p {
+    margin-top: 0.25rem;
+    font-size: 0.82rem;
+    color: hsl(var(--muted-foreground));
+  }
+  .subject-group {
+    padding: 1.05rem var(--gutter) 0.5rem;
+  }
+  .subject-group + .subject-group {
+    border-top: 1px solid hsl(var(--surface-border));
+  }
+  .subject-group header {
+    margin-bottom: 0.4rem;
+    font-size: 0.8rem;
+    color: hsl(var(--primary));
+  }
+  .subject-group h3 {
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+  .subject-group header a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  details + details,
+  .lessons li + li {
+    border-top: 1px solid hsl(var(--surface-border) / 0.7);
+  }
+  summary,
+  li a {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    line-height: 1.6;
+    cursor: pointer;
+  }
+  summary {
+    list-style: none;
+    padding: 0.75rem 0;
+    font-weight: 500;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '';
+    flex-shrink: 0;
+    width: 0.46rem;
+    height: 0.46rem;
+    margin-inline: 0.3rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+    color: hsl(var(--primary));
+  }
+  details[open] summary::after {
+    transform: translateY(2px) rotate(225deg);
+  }
+  summary:hover,
+  details[open] summary {
+    color: hsl(var(--primary));
+  }
+  .subject-group small,
+  li a span:last-child {
+    flex-shrink: 0;
+    color: hsl(var(--muted-foreground));
+  }
+  .subject-group small,
+  ol li a span:last-child {
+    margin-left: auto;
+  }
+  .subject-group small {
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+  .number {
+    flex: 0 0 1.7rem;
+    font: 0.75rem var(--font-mono);
+    color: hsl(var(--primary));
+  }
+  details :is(ul, ol) {
+    margin: 0 0 0.85rem 0.55rem;
+    padding-left: 1rem;
+    border-left: 1px solid hsl(var(--primary) / 0.32);
+  }
+  li a {
+    font-size: 0.93rem;
+    padding: 0.6rem 0.65rem 0.6rem 1rem;
+    border-radius: 6px;
+  }
+  li a:hover {
+    background: hsl(var(--surface-muted));
+  }
+  .lessons a {
+    padding: 0.82rem 0;
+  }
+  @media (max-width: 760px) {
+    .directory-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+    .subjects {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 0.8rem;
+      top: 5.5rem;
+      z-index: 10;
+      border-radius: var(--surface-radius-small);
+    }
+    .subjects p,
+    .subjects small,
+    .subjects a :global(svg) {
+      display: none;
+    }
+    .subjects a {
+      font-size: 0.88rem;
+      padding: 0.95rem 0.25rem;
+      border-radius: 0;
+    }
+    .subjects a + a {
+      margin-top: 0;
+    }
+    .subjects a[aria-current] {
+      box-shadow: inset 0 -2px;
+      background: transparent;
+    }
+  }
+  @media (max-width: 640px) {
+    .directory {
+      padding-top: 0.45rem;
+    }
+    #content-header {
+      margin-bottom: 0.85rem;
+    }
+    #content-header h1 {
+      font-size: 1.4rem;
+    }
+    #content-header nav {
+      font-size: 0.75rem;
+    }
+    #content-header nav a + a {
+      padding-left: 0.65rem;
+      margin-left: 0.65rem;
+    }
+    .subjects {
+      top: 4.85rem;
+    }
+    .subjects a {
+      font-size: clamp(0.72rem, 3.3vw, 0.85rem);
+      padding: 0.95rem 0;
+    }
+    .subject-heading {
+      padding-block: 1rem;
+    }
+    .subject-heading h2 {
+      font-size: 1.4rem;
+    }
+    summary,
+    li a {
+      gap: 0.55rem;
+      font-size: 0.9rem;
+    }
+    details :is(ul, ol) {
+      margin-left: 0.4rem;
+      padding-left: 0.35rem;
+    }
+    li a {
+      padding: 0.7rem 0.3rem 0.7rem 0.6rem;
+      font-size: 0.84rem;
+    }
+    .subject-group small {
+      font-size: 0.7rem;
+    }
+  }
+  @media (max-width: 430px) {
+    .extra {
+      display: none;
+    }
+  }
+</style>

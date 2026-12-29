@@ -7,7 +7,7 @@ tags:
   - 信息的表示
 type: note
 status: ready
-order: 5
+order: 6
 ---
 
 跳转回：[0204浮点数](/notes/csapp/02-04-floating-point) 继续阅读。

@@ -1,0 +1,219 @@
+---
+interface Props {
+  src: string
+  title: string
+  pages: number
+}
+const { src, title, pages } = Astro.props
+---
+
+<pdf-reader class='surface' data-src={src} aria-label={title} role='region'>
+  <div class='tools'>
+    <div>
+      <button data-step='-1' aria-label='上一页' disabled>←</button>
+      <label>
+        <input
+          type='number'
+          inputmode='numeric'
+          aria-label='页码'
+          min='1'
+          max={pages}
+          value='1'
+          disabled
+        />
+        / {pages}
+      </label>
+      <button data-step='1' aria-label='下一页' disabled>→</button>
+    </div>
+    <select aria-label='按 PDF 目录跳转' hidden>
+      <option value=''>跳转到章节</option>
+    </select>
+    <div>
+      <button data-zoom='-1' aria-label='缩小' disabled>−</button>
+      <button data-zoom='0' title='恢复适宽' disabled>适宽</button>
+      <button data-zoom='1' aria-label='放大' disabled>+</button>
+      <button data-expand hidden>全屏</button>
+    </div>
+  </div>
+  <div class='viewport' tabindex='0' aria-label='PDF 页面，左右方向键翻页'>
+    <p role='status' aria-live='polite'>正在加载 PDF…</p>
+    <div class='sheet'></div>
+    <noscript><a href={src}>在浏览器中查看 PDF</a></noscript>
+  </div>
+</pdf-reader>
+
+<script>
+  import { initReader } from '@/lib/pdf-reader'
+
+  class PdfReader extends HTMLElement {
+    private cleanup?: () => void
+    connectedCallback() {
+      this.cleanup = initReader(this)
+    }
+    disconnectedCallback() {
+      this.cleanup?.()
+    }
+  }
+  if (!customElements.get('pdf-reader')) customElements.define('pdf-reader', PdfReader)
+</script>
+
+<style>
+  pdf-reader {
+    display: flex;
+    flex-direction: column;
+    height: max(70dvh, 32rem);
+    overflow: hidden;
+    background: hsl(var(--surface-muted));
+  }
+  pdf-reader:fullscreen {
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  .tools,
+  .tools div,
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .tools {
+    padding: 0.5rem 1rem;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    border-bottom: 1px solid hsl(var(--surface-border));
+    background: hsl(var(--surface));
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+  }
+  select {
+    max-width: min(40%, 21rem);
+    font: inherit;
+    color: inherit;
+    background-color: hsl(var(--surface));
+    padding: 0.5rem;
+    border: 1px solid hsl(var(--surface-border));
+    border-radius: 6px;
+  }
+  @media (max-width: 760px) {
+    select {
+      order: 1;
+      max-width: 100%;
+      width: 100%;
+    }
+  }
+  button,
+  input {
+    border-radius: 6px;
+    min-width: 2.25rem;
+    height: 2.25rem;
+    text-align: center;
+    color: inherit;
+    background: transparent;
+    padding-inline: 0.45rem;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  button:not(:disabled):hover {
+    background: hsl(var(--primary) / 0.1);
+  }
+  button[data-step],
+  button[data-zoom]:not([data-zoom='0']) {
+    font-size: 1.05rem;
+  }
+  button[data-zoom='0'] {
+    min-width: 3.4rem;
+  }
+  input {
+    width: 3rem;
+    border: 1px solid hsl(var(--surface-border));
+    appearance: textfield;
+  }
+  input::-webkit-inner-spin-button,
+  input::-webkit-outer-spin-button {
+    appearance: none;
+  }
+  .viewport {
+    flex: 1;
+    overflow: auto;
+    padding: 1rem;
+    scrollbar-gutter: stable both-edges;
+  }
+  .viewport:focus-visible {
+    outline-offset: -3px;
+  }
+  [role='status'] {
+    text-align: center;
+    color: hsl(var(--muted-foreground));
+    font-size: 0.88rem;
+  }
+  .sheet {
+    position: relative;
+    width: fit-content;
+    margin: 0 auto;
+    box-shadow: 0 2px 14px #17284020;
+    background: white;
+  }
+  .sheet :global(canvas) {
+    display: block;
+    max-width: none;
+  }
+  .sheet :global(.pdf-text) {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    line-height: 1;
+    text-size-adjust: none;
+    forced-color-adjust: none;
+    --text-scale: calc(var(--total-scale-factor) * var(--min-font-size, 1));
+  }
+  .sheet :global(.pdf-text :is(span, br)) {
+    position: absolute;
+    white-space: pre;
+    color: transparent;
+    cursor: text;
+    transform-origin: 0 0;
+    font-size: calc(var(--text-scale) * var(--font-height, 0px));
+    transform: rotate(var(--rotate, 0deg)) scaleX(var(--scale-x, 1))
+      scale(calc(1 / var(--min-font-size, 1)));
+  }
+  .sheet :global(.pdf-text .markedContent) {
+    display: contents;
+  }
+  .sheet :global(.pdf-text ::selection) {
+    color: transparent;
+    background: #6697d861;
+  }
+  @media (max-width: 640px) {
+    .tools {
+      padding: 0.4rem;
+    }
+    .tools,
+    .tools div,
+    label {
+      gap: 0.2rem;
+    }
+    input {
+      width: 2.55rem;
+    }
+    button {
+      min-width: 2rem;
+      padding-inline: 0.2rem;
+    }
+    .viewport {
+      padding: 0.4rem;
+      scrollbar-gutter: auto;
+    }
+  }
+  @media (max-width: 365px) {
+    .tools {
+      justify-content: center;
+      column-gap: 1rem;
+    }
+  }
+</style>

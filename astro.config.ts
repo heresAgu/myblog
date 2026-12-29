@@ -72,6 +72,7 @@ export default defineConfig({
   site: 'https://heresagu-blog.vercel.app',
   // base: '/docs',
   trailingSlash: 'never',
+  redirects: { '/notes/2': '/notes', '/notes/3': '/notes' },
   devToolbar: { enabled: false },
 
   // Adapter
@@ -153,6 +154,10 @@ export default defineConfig({
     contentIntellisense: true
   },
   vite: {
+    server: {
+      // Avoid triggering a reload per generated page when building alongside dev.
+      watch: { ignored: ['**/.vercel/**'] }
+    },
     plugins: [
       //   visualizer({
       //     emitFile: true,
@@ -168,6 +173,8 @@ export default defineConfig({
     },
     optimizeDeps: {
       include: [
+        'pdfjs-dist',
+        '@vercel/analytics',
         'satori',
         'linebreak',
         'base64-js',

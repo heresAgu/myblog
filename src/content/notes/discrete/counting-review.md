@@ -7,7 +7,7 @@ tags:
   - 计数与编码
 type: note
 status: ready
-order: 9
+order: 10
 ---
 
 > 教材：Kenneth H. Rosen, _Discrete Mathematics and Its Applications_, 8th ed.（英文印刷页码 527–578；PDF 第 550–601 页）。结合此前的《第8章 高级计数.pptx》。

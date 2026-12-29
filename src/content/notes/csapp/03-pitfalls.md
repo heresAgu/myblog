@@ -8,7 +8,7 @@ tags:
   - 机器级程序
 type: note
 status: ready
-order: 17
+order: 18
 ---
 
 > **学习定位**：专为 CS:APP 第 3 章（程序的机器级表示）期中/期末复习、汇编逆向分析与避坑查漏打造。
