@@ -35,11 +35,12 @@ const { src, title, pages } = Astro.props
       <button data-expand hidden>全屏</button>
     </div>
   </div>
-  <div class='viewport' tabindex='0' aria-label='PDF 页面，左右方向键翻页'>
+  <div class='viewport' tabindex='0' aria-label='PDF 连续阅读，向下滚动或用左右方向键跳页'>
     <p role='status' aria-live='polite'>正在加载 PDF…</p>
-    <div class='sheet'></div>
+    <div class='pages'></div>
     <noscript><a href={src}>在浏览器中查看 PDF</a></noscript>
   </div>
+  <div class='pan' tabindex='-1' aria-hidden='true' hidden><div></div></div>
 </pdf-reader>
 
 <script>
@@ -61,14 +62,21 @@ const { src, title, pages } = Astro.props
   pdf-reader {
     display: flex;
     flex-direction: column;
-    height: max(70dvh, 32rem);
-    overflow: hidden;
+    overflow: clip;
     background: hsl(var(--surface-muted));
   }
   pdf-reader:fullscreen {
     height: 100dvh;
     border: 0;
     border-radius: 0;
+  }
+  pdf-reader:fullscreen .tools {
+    position: static;
+  }
+  pdf-reader:fullscreen .viewport {
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-gutter: stable both-edges;
   }
   .tools,
   .tools div,
@@ -78,6 +86,10 @@ const { src, title, pages } = Astro.props
     gap: 0.45rem;
   }
   .tools {
+    position: sticky;
+    top: var(--header-height, 0px);
+    z-index: 2;
+    flex: none;
     padding: 0.5rem 1rem;
     justify-content: space-between;
     flex-wrap: wrap;
@@ -139,10 +151,23 @@ const { src, title, pages } = Astro.props
     appearance: none;
   }
   .viewport {
-    flex: 1;
-    overflow: auto;
+    overflow-x: auto;
+    overflow-anchor: none;
     padding: 1rem;
-    scrollbar-gutter: stable both-edges;
+    background: hsl(var(--surface-muted));
+  }
+  /* Keep horizontal panning within reach when zoomed into a long document. */
+  pdf-reader:not(:fullscreen) .viewport {
+    scrollbar-width: none;
+  }
+  .pan {
+    position: sticky;
+    bottom: 0;
+    overflow-x: auto;
+    background: hsl(var(--surface-muted));
+  }
+  .pan > div {
+    height: 1px;
   }
   .viewport:focus-visible {
     outline-offset: -3px;
@@ -152,18 +177,35 @@ const { src, title, pages } = Astro.props
     color: hsl(var(--muted-foreground));
     font-size: 0.88rem;
   }
-  .sheet {
+  .pages {
     position: relative;
-    width: fit-content;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
     margin: 0 auto;
+  }
+  .pages :global(.sheet) {
+    position: relative;
+    flex: none;
+    width: 100%;
+    overflow: clip;
     box-shadow: 0 2px 14px #17284020;
     background: white;
   }
-  .sheet :global(canvas) {
+  .pages :global(.sheet:empty)::before {
+    content: attr(data-placeholder);
     display: block;
-    max-width: none;
+    padding: 2rem 1rem;
+    text-align: center;
+    font-size: 0.88rem;
+    color: #536477;
   }
-  .sheet :global(.pdf-text) {
+  .pages :global(canvas) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .pages :global(.pdf-text) {
     position: absolute;
     inset: 0;
     overflow: clip;
@@ -172,7 +214,7 @@ const { src, title, pages } = Astro.props
     forced-color-adjust: none;
     --text-scale: calc(var(--total-scale-factor) * var(--min-font-size, 1));
   }
-  .sheet :global(.pdf-text :is(span, br)) {
+  .pages :global(.pdf-text :is(span, br)) {
     position: absolute;
     white-space: pre;
     color: transparent;
@@ -182,10 +224,10 @@ const { src, title, pages } = Astro.props
     transform: rotate(var(--rotate, 0deg)) scaleX(var(--scale-x, 1))
       scale(calc(1 / var(--min-font-size, 1)));
   }
-  .sheet :global(.pdf-text .markedContent) {
+  .pages :global(.pdf-text .markedContent) {
     display: contents;
   }
-  .sheet :global(.pdf-text ::selection) {
+  .pages :global(.pdf-text ::selection) {
     color: transparent;
     background: #6697d861;
   }
@@ -207,7 +249,9 @@ const { src, title, pages } = Astro.props
     }
     .viewport {
       padding: 0.4rem;
-      scrollbar-gutter: auto;
+    }
+    .pages {
+      gap: 0.6rem;
     }
   }
   @media (max-width: 365px) {
